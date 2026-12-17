@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getProperties } from "@/app/lib/api-server";
+import { formatPrice } from "@/app/lib/formatPrice";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -25,7 +26,6 @@ export default async function PropertyList({
   const hasMax = !!first(sp.maxPrice) && Number.isFinite(maxPrice);
   const isFiltering = !!city || hasArea || hasMin || hasMax;
 
-  // Cached list se filter hota hai, API ko extra call nahi jati
   const all = await getProperties();
  
 
@@ -38,7 +38,8 @@ console.log(
 );
 
   const properties = all.filter((p) => {
-    if (city && !(p.city ?? "").toLowerCase().includes(city)) return false;
+    const city = first(sp.city)?.trim();
+    if (city && p.city !== city) return false;
     if (hasArea && p.area !== area) return false;
     if (hasMin && (p.price ?? 0) < minPrice) return false;
     if (hasMax && (p.price ?? Infinity) > maxPrice) return false;
@@ -94,7 +95,7 @@ console.log(
               )}
 
               <span className="absolute left-4 top-4 rounded-full bg-blue-600 px-3 py-1 text-sm font-semibold text-white shadow">
-                Rs. {property.price?.toLocaleString() ?? "-"}
+                Rs. {formatPrice(property.price)}
               </span>
             </div>
 

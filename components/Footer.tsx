@@ -17,8 +17,7 @@ const quickLinks = [
 ];
 
 const customerLinks = [
-  { name: "Join Now", href: "/join" },
-  { name: "Register", href: "/register" },
+  { name: "Join Now", href: "/login" },
   { name: "Privacy Policy", href: "/privacy" },
   { name: "Terms & Conditions", href: "/terms" },
 ];
@@ -43,6 +42,7 @@ export default function Footer() {
         <Image
           src='/logo.svg'
           alt='logo'
+          priority
           width={118}
           height={18}
           className='object-contain'

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProperties } from "@/app/lib/api-server";
+import { formatPrice } from "@/app/lib/formatPrice";
+  
+
 
 export default async function PropertyDetail({
   id,
@@ -17,10 +20,11 @@ export default async function PropertyDetail({
 
   return (
     <div className="mx-auto max-w-4xl p-8">
-      <Link href={backHref} className="text-blue-600 hover:underline">
-        <button className="mt-3 rounded-full bg-blue-600 px-8 py-2 font-semibold text-white transition hover:bg-blue-700" >
+      <Link href={backHref} 
+         className="mt-3 rounded-full bg-blue-600 px-8 py-2 font-semibold text-white transition hover:bg-blue-700" >
+           
             ← Back
-        </button>
+
       </Link>
 
       <div className="mt-4 overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-gray-100">
@@ -39,8 +43,8 @@ export default async function PropertyDetail({
         <div className="p-6">
           <h1 className="text-3xl font-bold text-gray-900">{property.city}</h1>
 
-          <p className="mt-2 text-2xl font-semibold text-blue-600">
-            Rs. {property.price?.toLocaleString() ?? "-"}
+          <p className="mt-2 text-2xl font-bold text-blue-600">
+           {formatPrice(property.price)}
           </p>
 
           <div className="mt-5 flex flex-wrap gap-3 text-sm">

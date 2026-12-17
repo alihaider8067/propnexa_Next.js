@@ -1,4 +1,5 @@
 
+import { formatPrice } from "@/app/lib/formatPrice";
 import { PropertyTableProps } from "@/types";
 import { FaEdit, FaTrash } from "react-icons/fa";
 
@@ -39,19 +40,23 @@ export default function PropertyTable({
                 <tr key={property.id} className="hover:bg-gray-50">
                   <td className="p-2 border">{property.area} Marla</td>
                   <td className="p-2 border">{property.city}</td>
-                  <td className="p-2 border">
-                    Rs. {property.price?.toLocaleString()}
-                  </td>
+                 <td className="p-2 border" title={`Rs. ${property.price?.toLocaleString() ?? "-"}`}>
+                 Rs. {formatPrice(property.price)}
+                   </td>
                   <td className="p-2 border">{property.room}</td>
                   <td className="p-2 border">{property.slug}</td>
 
                   <td className="p-2 border">
+                  {property.imageUrl ? (
                     <img
                       src={`${process.env.NEXT_PUBLIC_API_URL}${property.imageUrl}`}
                       alt={property.city ?? "Property"}
                       className="w-16 h-12 object-cover rounded"
                     />
-                  </td>
+                  ) : (
+                    <span className="text-gray-400">No image</span>
+                  )}
+                </td>
 
                   <td className="p-2 border">
                     <div className="flex items-center justify-center gap-3">
@@ -60,6 +65,7 @@ export default function PropertyTable({
                         onClick={() => onEdit(property.id!)}
                         className="text-blue-600 hover:text-blue-800"
                         title="Edit"
+                        aria-label="Edit property"
                       >
                         <FaEdit size={16} />
                       </button>
@@ -69,6 +75,7 @@ export default function PropertyTable({
                         onClick={() => onDelete(property.id!)}
                         className="text-red-600 hover:text-red-800"
                         title="Delete"
+                        aria-label="Delete property"
                       >
                         <FaTrash size={16} />
                       </button>

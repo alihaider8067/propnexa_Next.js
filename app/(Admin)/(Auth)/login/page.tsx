@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState  } from "react";
+import { useActionState, useState ,useEffect } from "react";
 import Link from "next/link";
 import { MdEmail, MdLock, MdVisibility, MdVisibilityOff } from "react-icons/md";
 import { loginAction } from "./actions";
@@ -9,6 +9,11 @@ export default function LoginPage() {
   const [state, formAction, pending] = useActionState(loginAction, null);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
+
+useEffect(() => {
+  if (state?.success) router.replace("/dashboard");
+}, [state?.success, router]);
+
   return (
     <div className="flex min-h-[80vh] items-center justify-center bg-gray-50 px-4 py-10">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">

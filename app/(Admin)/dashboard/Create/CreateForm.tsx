@@ -2,8 +2,10 @@
 "use client";
 
 import { useState } from "react";
+import { CITIES, City } from "@/types";
+import { propertySchema, imageSchema } from "@/app/lib/schema";
 
-import { refreshProperties } from "@/app/actions";
+
 import PropertyTable from "@/components/PropertyTable";
 import { Properties } from "@/types";
 import { createProperty, updateProperty, deleteProperty } from "@/app/lib/action";
@@ -15,11 +17,11 @@ export default function CreateForm({
   const properties = initialProperties;
 
   const [area, setArea] = useState("");
-  const [city, setCity] = useState("");
   const [price, setPrice] = useState("");
   const [room, setRoom] = useState("");
   const [image, setImage] = useState<File | null>(null);
 
+  const [city, setCity] = useState<City | "">("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -86,39 +88,46 @@ const confirmDelete = async () => {
 };
 
   // CREATE / UPDATE PROPERTY
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   const form = e.currentTarget;
 
-  if (!area || !city || !price || !room) {
-    setError("Please fill all fields");
-    return;
-  }
-  if (!editingProperty && !image) {
-    setError("Please select property image");
+  const slug = `${area}-marla-${city}`.toLowerCase().replace(/\s+/g, "-");
+
+  // 1. Property fields validate
+  const parsed = propertySchema.safeParse({ area, city, room, price, slug });
+  if (!parsed.success) {
+    setError(parsed.error.issues[0].message);
+    setSuccess("");
     return;
   }
 
-  const slug = `${area}-marla-${city}`.toLowerCase().replace(/\s+/g, "-");
+  // 2. Image validate (sirf create par zaroori, update par optional)
+  if (!editingProperty || image) {
+    const img = imageSchema.safeParse(image);
+    if (!img.success) {
+      setError(img.error.issues[0].message);
+      setSuccess("");
+      return;
+    }
+  }
+
+  setError("");
   let result;
 
   if (editingProperty) {
     result = await updateProperty(editingProperty.id!, {
-      area: Number(area),
-      city,
-      room: Number(room),
-      price: Number(price),
-      slug,
+      ...parsed.data,
       imageUrl: editingProperty.imageUrl,
     });
   } else {
     const fd = new FormData();
-    fd.append("area", area);
-    fd.append("city", city);
-    fd.append("room", room);
-    fd.append("price", price);
-    fd.append("slug", slug);
-    fd.append("imageUrl", "");
+    fd.append("Area", String(parsed.data.area));
+    fd.append("City", parsed.data.city);
+    fd.append("Room", String(parsed.data.room));
+    fd.append("Price", String(parsed.data.price));
+    fd.append("Slug", parsed.data.slug);
+    fd.append("ImageUrl", "");
     fd.append("ImageFile", image!);
     result = await createProperty(fd);
   }
@@ -160,17 +169,20 @@ const confirmDelete = async () => {
               />
             </div>
 
-            <div>
-              <label className="block font-medium mb-2">City</label>
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Enter city"
-                className="w-full border rounded-lg p-3"
-                required
-              />
-            </div>
+<div>
+  <label className="block font-medium mb-2">City</label>
+  <select
+    value={city}
+    onChange={(e) => setCity(e.target.value as City)}
+    className="w-full border rounded-lg p-3"
+    required
+  >
+    <option value="">Select city</option>
+    {CITIES.map((c) => (
+      <option key={c} value={c}>{c}</option>
+    ))}
+  </select>
+</div>
 
             <div>
               <label className="block font-medium mb-2">Price</label>

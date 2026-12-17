@@ -1,12 +1,10 @@
 "use client";
-
+import { CITIES } from "@/types";
 import { useRouter, useSearchParams } from "next/navigation";
-
 export default function SearchBar() {
   const router = useRouter();
   const params = useSearchParams();
-
-
+  
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -33,16 +31,19 @@ export default function SearchBar() {
       className="mx-auto mb-10 max-w-5xl rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100"
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <label className={labelClass}>City</label>
-          <input
-            name="city"
-            type="text"
-            placeholder="e.g. Lahore"
-            defaultValue={params.get("city") ?? ""}
-            className={inputClass}
-          />
-        </div>
+<div>
+  <label className={labelClass}>City</label>
+  <select
+    name="city"
+    defaultValue={params.get("city") ?? ""}
+    className={inputClass}
+  >
+    <option value="">All cities</option>
+    {CITIES.map((c) => (
+      <option key={c} value={c}>{c}</option>
+    ))}
+  </select>
+</div>
 
         <div>
           <label className={labelClass}>Area (Marla)</label>

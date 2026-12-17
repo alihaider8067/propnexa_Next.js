@@ -1,5 +1,12 @@
 import { MouseEventHandler } from "react";
+export const CITIES = [
+  "Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad",
+  "Multan", "Peshawar", "Quetta", "Sialkot", "Gujranwala",
+  "Hyderabad", "Bahawalpur", "Sargodha", "Sukkur", "Abbottabad",
+  "Murree", "Okara",
+] as const;
 
+export type City = (typeof CITIES)[number];
 export interface CustomButtonProps {
   isDisabled?: boolean;
   btnType?: "button" | "submit";
@@ -12,7 +19,7 @@ export interface CustomButtonProps {
 export interface Properties {
   id?: string;
   area?: number;
-  city?: string;
+  city: City;
   room?: number;
   price?: number;
   slug?: string;

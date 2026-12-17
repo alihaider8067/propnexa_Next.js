@@ -14,9 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "PropNexa",
-  description:
-    "PropNexa is a modern property management platform that makes it easy to explore, " +
-    "manage, and discover properties with a seamless and user-friendly experience.",
+ description: "Find your perfect property.",
   icons: {
     icon: "/logo.svg",
   },

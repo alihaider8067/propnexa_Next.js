@@ -1,14 +1,13 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Metadata } from "next";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
-  title: "PropNexa",
-  description:
-    "PropNexa is a modern property management platform that makes it easy to explore, " +
-    "manage, and discover properties with a seamless and user-friendly experience.",
- 
+  title: { default: "PropNexa", template: "%s | PropNexa" },
+  description: "Find your perfect property.",
 };
+
 export default function MainLayout({
   children,
   modal,
@@ -26,6 +25,8 @@ export default function MainLayout({
         {modal}
       </main>
       <Footer />
+      <WhatsAppButton />
+      
     </>
   );
 }

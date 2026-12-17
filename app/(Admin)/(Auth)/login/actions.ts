@@ -1,4 +1,5 @@
 "use server";
+import { loginSchema } from "@/app/lib/schema";
 import { cookies } from "next/headers";
 import {redirect } from "next/navigation";
 
@@ -12,13 +13,16 @@ export async function loginAction(
   prevState: { error?: string } | null,
   formData: FormData
 ) {
- 
-  const email = String(formData.get("email") || "");
-  const password = String(formData.get("password") || "");
+ const parsed = loginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
 
-  if (!email || !password) return { error: "Please enter email and password." };
-  if (password.length < 6) return { error: "Minimum 6 character password." };
-
+  if (!parsed.success) {
+    return { error: parsed.error.flatten().fieldErrors.email?.[0] ||
+       parsed.error.flatten().fieldErrors.password?.[0] || "Invalid input." };
+  }
+   const { email, password } = parsed.data;
   let token: string | undefined;
 
   try {
@@ -47,6 +51,7 @@ export async function loginAction(
     maxAge: 60 * 60 * 24 * 7,
   });
 
-  redirect("/dashboard");
+  // redirect("/dashboard");
+  return { success: "Login successful!" } ;
  
 }
